@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Quick chat",
+    "description": "Adds a Quick chat button beside Settings at the bottom of the sidebar. A click uses the dedicated workspace and opens a new native conversation in Standard mode; conversations already in that workspace are kept."
+  }
+}

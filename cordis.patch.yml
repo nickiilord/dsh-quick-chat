@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-quick-chat
+      name: dsh-quick-chat
+      config:
+        preset: standard
