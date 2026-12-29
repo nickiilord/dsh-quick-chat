@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { isAbsolute, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { mkdir as fsMkdir, realpath as fsRealpath } from 'node:fs/promises'
@@ -12,8 +13,13 @@ export function resolveDshHome(env = process.env, home = homedir()) {
   return resolve(configured || join(home, '.dsh'))
 }
 
-export function quickChatDirectory(env = process.env, home = homedir()) {
-  return join(resolveDshHome(env, home), 'dsh-quick-chat', 'sessions', 'standard')
+export function quickChatRoot(env = process.env, home = homedir()) {
+  return join(resolveDshHome(env, home), 'dsh-quick-chat', 'sessions')
+}
+
+export function createWorkspaceName(now = new Date(), random = randomBytes(3).toString('hex')) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `chat-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}-${random}`
 }
 
 export function resolveConfig(input) {
@@ -28,8 +34,10 @@ export function resolveConfig(input) {
   return { preset: preset.trim() }
 }
 
-export async function prepareWorkspace(directory, fsImpl = { mkdir: fsMkdir, realpath: fsRealpath }) {
-  if (!isAbsolute(directory)) throw new TypeError('dsh-quick-chat: workspace directory must be absolute')
+export async function createWorkspaceDirectory(root, options = {}) {
+  const { fsImpl = { mkdir: fsMkdir, realpath: fsRealpath }, now, random } = options
+  if (!isAbsolute(root)) throw new TypeError('dsh-quick-chat: workspace root must be absolute')
+  const directory = join(root, createWorkspaceName(now, random))
   await fsImpl.mkdir(directory, { recursive: true })
   return fsImpl.realpath(directory)
 }
@@ -43,14 +51,18 @@ function jsonResponse(body, status = 200, headers = {}) {
 
 export function createPrepareHandler(options = {}) {
   const getConfig = options.getConfig ?? (() => resolveConfig(undefined))
-  const getDirectory = options.getDirectory ?? (() => quickChatDirectory())
-  const fsImpl = options.fsImpl ?? { mkdir: fsMkdir, realpath: fsRealpath }
+  const getRoot = options.getRoot ?? (() => quickChatRoot())
+  const createDirectory = options.createDirectory ?? ((root) => createWorkspaceDirectory(root, {
+    fsImpl: options.fsImpl,
+    now: options.now,
+    random: options.random,
+  }))
   return async function prepare(request) {
     if (request.method !== 'POST') {
       return jsonResponse({ error: { code: 'method-not-allowed', message: 'Use POST.' } }, 405, { allow: 'POST' })
     }
     try {
-      const path = await prepareWorkspace(getDirectory(), fsImpl)
+      const path = await createDirectory(getRoot())
       return jsonResponse({ path, preset: getConfig().preset })
     } catch (error) {
       console.error('[dsh-quick-chat] failed to prepare workspace:', error)

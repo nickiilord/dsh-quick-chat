@@ -1,8 +1,8 @@
 {
   "name": "@nickiilord/dsh-quick-chat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Adds a Quick chat button that opens an empty Standard-mode conversation in a dedicated workspace.",
+  "description": "Adds a Quick chat button that opens a new isolated Standard-mode conversation in its own workspace.",
   "license": "MIT",
   "author": "nickiilord",
   "repository": {

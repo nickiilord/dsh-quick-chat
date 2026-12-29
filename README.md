@@ -2,7 +2,7 @@
 
 npm 包名：`@nickiilord/dsh-quick-chat`
 
-为 DeepSeek Harness 0.4.0-rc.1 添加「快速对话」按钮：点击后直接在一个专用工作区中以标准模式打开一个新的原生空白会话，不需要先手动选择工作区。
+为 DeepSeek Harness 0.4.0-rc.1 添加「快速对话」按钮：每次点击都会创建一个独立工作区，并在其中以标准模式打开一个新的原生空白会话，不需要先手动选择工作区。
 
 ## 解决的问题
 
@@ -11,9 +11,10 @@ DSH 0.4.0 把工作区从单个 `path` 改为带环境的工作区记录（`Work
 ## 行为
 
 - 侧栏底部、设置按钮旁边出现「快速对话」按钮（窄轨模式显示图标与提示）。
-- 点击后，主机在 `DSH_HOME/dsh-quick-chat/sessions/standard` 准备专用工作区目录，浏览器端调用原生 `workspaces.create({ path })` 注册/复用工作区，再调用 `uiWorkspace.openWorkspace(workspaceId, undefined, { agentPreset: 'standard' })` 打开标准模式空白会话。
-- 首次创建时，工作区标题会从目录名 `standard` 改为当前语言的「快速对话」或「Quick chat」；之后不会覆盖你手动改过的标题。
-- 同一工作区中已有的空白标准模式会话会被原生逻辑复用；如果已有的都是已发送内容的会话，则新建一个空白会话。所有已有会话、工作区与文件都不会被删除或归档。
+- 每次点击，主机都会在 `DSH_HOME/dsh-quick-chat/sessions` 下创建一个新的独立目录，目录名形如 `chat-<YYYYMMDD-HHmmss>-<随机后缀>`。
+- 浏览器端调用原生 `workspaces.create({ path })` 注册这个新工作区，把标题设为当前语言的「快速对话 · MM-DD HH:mm:ss」或「Quick chat · MM-DD HH:mm:ss」，再调用 `uiWorkspace.openWorkspace(workspaceId, undefined, { agentPreset: 'standard' })` 打开标准模式空白会话。
+- 每次点击都会得到一个新的工作区和一个新的会话，不会复用之前的空白会话；每个快速对话会话都有自己独立的工作目录。
+- 已有工作区、会话和文件都不会被删除或归档。
 - 模型、权限、附件、标题等沿用 DSH 原生流程。
 
 ## 兼容性
@@ -38,7 +39,6 @@ dsh plugin --profile <你的 profile> add github:nickiilord/dsh-quick-chat
 
 或者在 DSH 的插件管理界面使用「添加插件」并选择本仓库目录。安装后刷新或重启 DSH。本包没有安装脚本、没有第三方依赖，不需要运行 npm 安装。
 
-
 也可以在仓库目录运行测试：
 
 ```sh
@@ -47,13 +47,13 @@ node --test "tests/*.test.js"
 
 ## 已知限制
 
+- 每次点击都会新增一个工作区，工作区列表会随使用次数增加；插件不会自动清理这些工作区和目录。
 - Windows 桌面标题栏模式下，侧栏折叠为窄轨时底部区域会被隐藏，此时看不到该按钮；展开侧栏即可。
 - 建议在标准布局的桌面应用中使用；不修改标准模式预设本身，也不替换内置的预设选择器。
-- 该按钮不会自动删除专用目录；如需清理请手动处理。
 
 ## 设计说明
 
-- `index.js` 只使用 Node 内建模块，导出 `name`、`apply` 以及可测试的纯函数（`resolveDshHome`、`quickChatDirectory`、`prepareWorkspace`、`resolveConfig`、`createPrepareHandler`）。
+- `index.js` 只使用 Node 内建模块，导出 `name`、`apply` 以及可测试的纯函数（`resolveDshHome`、`quickChatRoot`、`createWorkspaceName`、`createWorkspaceDirectory`、`resolveConfig`、`createPrepareHandler`）。
+- Host 路由固定为 `POST /api/dsh-quick-chat/prepare`，不接受客户端传入路径，避免路径穿越；每次 POST 都会生成一个新的唯一目录。
 - `client.js` 只通过 `window.__ModuleLoader__` 的 `require('react')` 获取 React，使用 `sidebar.footer.action` 插槽与主题令牌，注册带 `ctx.effect` 的样式和字典。
-- Host 路由固定为 `POST /api/dsh-quick-chat/prepare`，不接受客户端传入路径，避免路径穿越。
 - 图标为原创简单对话气泡加号图形，适配明暗主题的 `currentColor` 按钮图标；插件元数据图标使用同款蓝色线条。

@@ -10,17 +10,22 @@ window.__ModuleLoader__.load({
       zh: {
         'entry.label': '快速对话',
         'entry.opening': '正在打开…',
-        'entry.description': '以标准模式开始新对话',
+        'entry.description': '以标准模式开始一个隔离的新对话',
         'entry.error': '无法打开快速对话：{error}',
         'workspace.title': '快速对话',
       },
       en: {
         'entry.label': 'Quick chat',
         'entry.opening': 'Opening…',
-        'entry.description': 'Start a new conversation in Standard mode',
+        'entry.description': 'Start a new isolated conversation in Standard mode',
         'entry.error': 'Could not open Quick chat: {error}',
         'workspace.title': 'Quick chat',
       },
+    }
+
+    function formatWorkspaceTitle(t, now = new Date()) {
+      const pad = (value) => String(value).padStart(2, '0')
+      return `${t('workspace.title')} · ${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
     }
 
     const icon = (size) => h('svg', {
@@ -101,12 +106,10 @@ window.__ModuleLoader__.load({
             }
             const workspaces = ctx.get('workspaces')
             const workspace = await workspaces.create({ path: body.path })
-            if (workspace.title === 'standard') {
-              try {
-                await workspaces.rename(workspace.workspaceId, locale.bind(NS)('workspace.title'))
-              } catch {
-                // A failed rename must not block opening the conversation.
-              }
+            try {
+              await workspaces.rename(workspace.workspaceId, formatWorkspaceTitle(locale.bind(NS)))
+            } catch {
+              // A failed rename must not block opening the conversation.
             }
             await ctx.get('uiWorkspace').openWorkspace(workspace.workspaceId, undefined, {
               agentPreset: typeof body.preset === 'string' ? body.preset : STANDARD_PRESET,

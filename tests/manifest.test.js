@@ -13,7 +13,7 @@ async function readJson(relativePath) {
 test('manifest targets DSH 0.4.0-rc.1 and declares runtime exports', async () => {
   const manifest = await readJson('package.json')
   assert.equal(manifest.name, '@nickiilord/dsh-quick-chat')
-  assert.equal(manifest.version, '0.1.0')
+  assert.equal(manifest.version, '0.2.0')
   assert.equal(manifest.private, undefined)
   assert.equal(manifest.publishConfig.access, 'public')
   assert.equal(manifest.license, 'MIT')
