@@ -1,5 +1,7 @@
 # dsh-quick-chat
 
+npm 包名：`@nickiilord/dsh-quick-chat`
+
 为 DeepSeek Harness 0.4.0-rc.1 添加「快速对话」按钮：点击后直接在一个专用工作区中以标准模式打开一个新的原生空白会话，不需要先手动选择工作区。
 
 ## 解决的问题
@@ -20,9 +22,22 @@ DSH 0.4.0 把工作区从单个 `path` 改为带环境的工作区记录（`Work
 - 需要 DSH 客户端服务 `slots`、`locale`、`workspaces`、`uiWorkspace` 与主机端 `connection`。
 - 仅面向 Web 客户端界面（桌面端内置的 Web 前端同样适用）。
 
-## 安装（本地开发包）
+## 安装
 
-在 DSH 的插件管理界面使用「添加插件」并选择本仓库目录，或使用安装本地目录的插件管理入口。安装后刷新或重启 DSH。本包没有安装脚本、没有第三方依赖，不需要运行 npm 安装。
+从 npm 安装：
+
+```sh
+dsh plugin --profile <你的 profile> add @nickiilord/dsh-quick-chat
+```
+
+也可以直接从 GitHub 仓库安装：
+
+```sh
+dsh plugin --profile <你的 profile> add github:nickiilord/dsh-quick-chat
+```
+
+或者在 DSH 的插件管理界面使用「添加插件」并选择本仓库目录。安装后刷新或重启 DSH。本包没有安装脚本、没有第三方依赖，不需要运行 npm 安装。
+
 
 也可以在仓库目录运行测试：
 

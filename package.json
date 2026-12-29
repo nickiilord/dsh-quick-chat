@@ -1,9 +1,21 @@
 {
-  "name": "dsh-quick-chat",
+  "name": "@nickiilord/dsh-quick-chat",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Adds a Quick chat button that opens an empty Standard-mode conversation in a dedicated workspace.",
+  "license": "MIT",
+  "author": "nickiilord",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nickiilord/dsh-quick-chat.git"
+  },
+  "homepage": "https://github.com/nickiilord/dsh-quick-chat#readme",
+  "bugs": {
+    "url": "https://github.com/nickiilord/dsh-quick-chat/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "dsh": "^0.4.0-rc.1"
   },
@@ -22,7 +34,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test \"tests/*.test.js\""

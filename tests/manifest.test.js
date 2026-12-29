@@ -12,8 +12,12 @@ async function readJson(relativePath) {
 
 test('manifest targets DSH 0.4.0-rc.1 and declares runtime exports', async () => {
   const manifest = await readJson('package.json')
-  assert.equal(manifest.name, 'dsh-quick-chat')
+  assert.equal(manifest.name, '@nickiilord/dsh-quick-chat')
   assert.equal(manifest.version, '0.1.0')
+  assert.equal(manifest.private, undefined)
+  assert.equal(manifest.publishConfig.access, 'public')
+  assert.equal(manifest.license, 'MIT')
+  assert.equal(manifest.repository.url, 'git+https://github.com/nickiilord/dsh-quick-chat.git')
   assert.equal(manifest.engines.dsh, '^0.4.0-rc.1')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
@@ -38,7 +42,7 @@ test('client module does not load private DSH UI packages', async () => {
   const source = await readFile(join(root, 'client.js'), 'utf8')
   assert.equal(/require\(['"]@deepseek-ai\//.test(source), false)
   assert.ok(source.includes("window.__ModuleLoader__.load"))
-  assert.ok(source.includes("id: 'dsh-quick-chat'"))
+  assert.ok(source.includes("id: '@nickiilord/dsh-quick-chat'"))
   assert.ok(source.includes("require('react')"))
   assert.ok(source.includes('sidebar.footer.action'))
   assert.ok(source.includes("agentPreset:"))
@@ -56,5 +60,5 @@ test('icon is a self-contained SVG within the size limit', async () => {
 test('patch inserts one uniquely named bundle row', async () => {
   const patch = await readFile(join(root, 'cordis.patch.yml'), 'utf8')
   assert.ok(patch.includes('id: dsh-quick-chat'))
-  assert.ok(patch.includes('name: dsh-quick-chat'))
+  assert.ok(patch.includes("name: '@nickiilord/dsh-quick-chat'"))
 })
